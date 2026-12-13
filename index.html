@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Porda</title>
+<style>:root{color-scheme:light dark;--bg:#f3f4f8;--card:#fff;--ink:#202437}@media(prefers-color-scheme:dark){:root{--bg:#121521;--card:#1d2132;--ink:#e8e9f0}}
+body{margin:0;padding:16px;font-family:sans-serif;background:var(--bg);color:var(--ink)}input,select,button{font:inherit;padding:10px;border-radius:12px;border:1px solid #c9a94f;background:var(--card);color:var(--ink)}input,select{width:100%;box-sizing:border-box;margin-bottom:8px}
+#g{display:grid;grid-template-columns:1fr 1fr;gap:12px}#g img{width:100%;border-radius:8px}iframe{width:100%;aspect-ratio:16/9;border:0}a{color:#b08d2e}</style></head><body>
+<h1>Porda</h1><input id="q" placeholder="Search movies"><select id="l"></select><div id="v"></div><div id="g">Loading…</div>
+<script>
+let M=[];const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function dist(a,b){let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(t+1,r[j-1]+1,p+(a[i-1]!=b[j-1]));p=t}}return r[b.length]}
+const hit=(q,t)=>q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.toLowerCase().includes(w)||w.length>2&&t.toLowerCase().split(/\s+/).some(x=>dist(w,x.slice(0,w.length))<2));
+function draw(){$('g').innerHTML=M.map((m,i)=>hit($('q').value,m.title)&&($('l').value==''||m.language==$('l').value)?`<button data-i="${i}"><img loading="lazy" alt="" src="https://archive.org/services/img/${esc(m.id)}"><br>${esc(m.title)} ${esc(m.year)}</button>`:'').join('')||'<p>No movies yet.</p>'}
+$('g').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=M[b.dataset.i];$('v').innerHTML=`<iframe src="${esc(m.watch)}" allowfullscreen></iframe><p><a href="https://archive.org/download/${esc(m.id)}">Download options</a></p>`;scrollTo(0,0)};
+$('q').oninput=$('l').onchange=draw;
+fetch('movies.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{M=d;$('l').innerHTML='<option value="">All languages</option>'+[...new Set(d.map(m=>m.language).filter(Boolean))].map(x=>`<option>${esc(x)}</option>`).join('');draw()}).catch(()=>$('g').textContent='Could not load movies. Please reopen the app.');
+</script></body></html>
